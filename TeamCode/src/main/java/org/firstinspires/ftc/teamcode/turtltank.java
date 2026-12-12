@@ -136,12 +136,12 @@ public class turtltank extends OpMode{
 
         // Use triggers to run the good ol shooter! (right trigger shoot and right bumper to unshoot/unjam idk whatever ya wanna call it
         if (gamepad2.right_trigger>0.2) {
-            if (1100 < Shooter.getVelocity()) {
+            if (globalvar.MIN_SHOOT_VELOCITY < Shooter.getVelocity()) {
                 Feeder.setPower(globalvar.FEED_POWER);
             } else {
                 Feeder.setPower(-globalvar.FEED_POWER);
             }
-            if (1125 > Shooter.getVelocity()) {
+            if (globalvar.MAX_SHOOT_VELOCITY > Shooter.getVelocity()) {
                 Shooter.setPower(globalvar.SHOOT_MAX_POWER);
             } else {
                 Shooter.setPower(0);

@@ -141,18 +141,18 @@ private ElapsedTime timer = new ElapsedTime();
 
 
         // Run wheels in tank mode (note: The joystick goes negative when pushed forward, so negate it)
-        frontrightDrive.setPower((y+-x)*-turn);
+        frontrightDrive.setPower(y+-x-turn);
         frontleftDrive.setPower(y+x+turn);
         backleftDrive.setPower(y+-x+turn);
         backrightDrive.setPower(y+x+-turn);
         // Use triggers to run the good ol shooter! (right trigger shoot and right bumper to unshoot/unjam idk whatever ya wanna call it
         if (gamepad2.right_trigger>0.2) {
-            if (1100 < Shooter.getVelocity()) {
+            if (globalvar.MIN_SHOOT_VELOCITY < Shooter.getVelocity()) {
                 Feeder.setPower(globalvar.FEED_POWER);
             } else {
                 Feeder.setPower(-globalvar.FEED_POWER);
             }
-            if (1150 > Shooter.getVelocity()) {
+            if (globalvar.MAX_SHOOT_VELOCITY > Shooter.getVelocity()) {
                 Shooter.setPower(globalvar.SHOOT_MAX_POWER);
             } else {
                 Shooter.setPower(0);

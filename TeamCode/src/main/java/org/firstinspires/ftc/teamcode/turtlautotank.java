@@ -130,12 +130,12 @@ public class turtlautotank extends OpMode {
         rightDrive.setPower(-0);
 
         while (timer.seconds() < 15) {
-                if (1110 < Shooter.getVelocity()) {
+                if (globalvar.MIN_SHOOT_VELOCITY < Shooter.getVelocity()) {
                     Feeder.setPower(globalvar.FEED_POWER);
                 } else {
                     Feeder.setPower(-0.8);
                 }
-                if (1125 > Shooter.getVelocity()) {
+                if (globalvar.MAX_SHOOT_VELOCITY > Shooter.getVelocity()) {
                     Shooter.setPower(globalvar.SHOOT_MAX_POWER);
                 } else {
                     Shooter.setPower(0);
