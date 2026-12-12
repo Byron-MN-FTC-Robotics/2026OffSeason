@@ -122,28 +122,27 @@ public class turtlautotank extends OpMode {
     @Override
     public void start() {
         timer.reset();
-        while (timer.seconds() < 2.1) {
-            leftDrive.setPower(-0.2);
-            rightDrive.setPower(-0.2);
-        }
-        leftDrive.setPower(-0);
-        rightDrive.setPower(-0);
-
+        Shooter.setPower(globalvar.SHOOT_MAX_POWER);
+        Feeder.setPower(-0.8);
+        topClaw.setPower(0.4);
         while (timer.seconds() < 15) {
+
                 if (globalvar.MIN_SHOOT_VELOCITY < Shooter.getVelocity()) {
                     Feeder.setPower(globalvar.FEED_POWER);
                 } else {
-                    Feeder.setPower(-0.8);
+                    Feeder.setPower(-globalvar.FEED_POWER);
                 }
                 if (globalvar.MAX_SHOOT_VELOCITY > Shooter.getVelocity()) {
-                    Shooter.setPower(globalvar.SHOOT_MAX_POWER);
+                    Shooter.setPower(globalvar.SHOOT_MAX_POWER*1.1);
                 } else {
                     Shooter.setPower(0);
                 }
-        }
+            }
+
         //start drive to the thingy
         Shooter.setPower(0);
         Feeder.setPower(-0);
+        topClaw.setPower(0);
 //        while (timer.seconds() < 15) {
 //            leftDrive.setPower(0.5);
 //            rightDrive.setPower(-0.1);
@@ -166,7 +165,7 @@ public class turtlautotank extends OpMode {
             telemetry.addData(">", " ya did it :3");
         } else if (timer.seconds() > 0) {
             telemetry.addData(">", " YeSSIR");
-            telemetry.addData(">", " 0)");
+            telemetry.addData(">", " 0/");
             telemetry.addData(">", "(|");
             telemetry.addData(">", "( )");
             telemetry.addData(">", " ya did it :3");

@@ -121,28 +121,27 @@ public class turtlautotankdelayed extends OpMode {
         timer.reset();
         while (timer.seconds() < time-1); //ignore the warning.
         timer.reset();
-        while (timer.seconds() < 2.1) {
-            leftDrive.setPower(-0.2);
-            rightDrive.setPower(-0.2);
-        }
-        leftDrive.setPower(-0);
-        rightDrive.setPower(-0);
-
+        Shooter.setPower(globalvar.SHOOT_MAX_POWER);
+        Feeder.setPower(-0.8);
+        topClaw.setPower(0.4);
         while (timer.seconds() < 15) {
-                if (globalvar.MIN_SHOOT_VELOCITY < Shooter.getVelocity()) {
-                    Feeder.setPower(globalvar.FEED_POWER);
-                } else {
-                    Feeder.setPower(-0.8);
-                }
-                if (globalvar.MAX_SHOOT_VELOCITY > Shooter.getVelocity()) {
-                    Shooter.setPower(globalvar.SHOOT_MAX_POWER);
-                } else {
-                    Shooter.setPower(0);
-                }
+
+            if (globalvar.MIN_SHOOT_VELOCITY < Shooter.getVelocity()) {
+                Feeder.setPower(globalvar.FEED_POWER);
+            } else {
+                Feeder.setPower(-globalvar.FEED_POWER);
+            }
+            if (globalvar.MAX_SHOOT_VELOCITY > Shooter.getVelocity()) {
+                Shooter.setPower(globalvar.SHOOT_MAX_POWER*1.1);
+            } else {
+                Shooter.setPower(0);
+            }
         }
+
         //start drive to the thingy
         Shooter.setPower(0);
         Feeder.setPower(-0);
+        topClaw.setPower(0);
 //        while (timer.seconds() < 15) {
 //            leftDrive.setPower(0.5);
 //            rightDrive.setPower(-0.1);

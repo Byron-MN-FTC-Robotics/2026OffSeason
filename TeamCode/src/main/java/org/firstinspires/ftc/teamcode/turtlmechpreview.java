@@ -66,6 +66,7 @@ public class turtlmechpreview extends OpMode{
     public DcMotor  backleftDrive    = null;
     public CRServo    leftClaw    = null;
     public CRServo    rightClaw   = null;
+    public DcMotorEx  turretspin    = null;
     // determine timers
     private ElapsedTime timer = new ElapsedTime();
 //define variables
@@ -85,6 +86,7 @@ public class turtlmechpreview extends OpMode{
         rightClaw  = hardwareMap.get(CRServo.class, "right_claw");
         Feeder  = hardwareMap.get(CRServo.class, "Feeder");
         Shooter  = hardwareMap.get(DcMotorEx.class, "Shooter");
+        turretspin  = hardwareMap.get(DcMotorEx.class, "turretspin");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // Pushing the left and right sticks forward MUST make robot go forward. So adjust these two lines based on your first test drive.
@@ -101,6 +103,7 @@ public class turtlmechpreview extends OpMode{
         frontleftDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         frontrightDrive.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         Shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        turretspin.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         // Define and initialize ALL installed servos.
 
@@ -144,13 +147,16 @@ public class turtlmechpreview extends OpMode{
         double y;
         double x;
         double turn;
+        double turturn;
         y = -gamepad1.left_stick_y*globalvar.MAX_DRIVE_SPEED;
         x = gamepad1.left_stick_x*globalvar.MAX_DRIVE_SPEED;
         turn = gamepad1.right_stick_x;
+        turturn = gamepad2.right_stick_x;
 
 
 
         // Run wheels in tank mode (note: The joystick goes negative when pushed forward, so negate it)
+         turretspin.setPower(turturn);
 
         frontrightDrive.setPower((y+-x)*(1+turn));
         frontleftDrive.setPower((y+x)*(1-turn));
