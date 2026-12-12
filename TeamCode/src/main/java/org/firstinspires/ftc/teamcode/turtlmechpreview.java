@@ -35,6 +35,9 @@ import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 /*
  * This OpMode executes a Tank Drive control TeleOp a direct drive robot
  * The code is structured as an Iterative OpMode
@@ -48,11 +51,12 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
 
-@TeleOp(name="Tortl-hakkor-telop-mech", group="Robot")
+@TeleOp(name="Tortl-hakkor-telop-mech-preview", group="Robot")
 //@Disabled
 public class turtlmechpreview extends OpMode{
 
     /* Declare OpMode members. */
+    private Limelight3A limelight;
     public DcMotor  frontleftDrive   = null;
     public DcMotorEx Shooter   = null;
     public CRServo  Feeder   = null;
@@ -62,8 +66,8 @@ public class turtlmechpreview extends OpMode{
     public DcMotor  backleftDrive    = null;
     public CRServo    leftClaw    = null;
     public CRServo    rightClaw   = null;
-// determine timers
-private ElapsedTime timer = new ElapsedTime();
+    // determine timers
+    private ElapsedTime timer = new ElapsedTime();
 //define variables
 
     /*
@@ -118,6 +122,9 @@ private ElapsedTime timer = new ElapsedTime();
      */
     @Override
     public void start() {
+        limelight = hardwareMap.get(Limelight3A.class, "limelight");
+        limelight.pipelineSwitch(0); // Matches the pipeline you set up on your laptop
+        limelight.start();
     }
 
     /*
@@ -126,7 +133,14 @@ private ElapsedTime timer = new ElapsedTime();
     @Override
     public void loop() {
 
-
+        LLResult result = limelight.getLatestResult();
+        if (result != null && result.isValid()) {
+            telemetry.addData("Target Found!", true);
+            telemetry.addData("tx (Horizontal Offset)", result.getTx());
+            telemetry.addData("ty (Vertical Offset)", result.getTy());
+        } else {
+            telemetry.addData("Target Found!", false);
+        }
         double y;
         double x;
         double turn;
@@ -142,7 +156,7 @@ private ElapsedTime timer = new ElapsedTime();
         backleftDrive.setPower(y+-x+turn);
         backrightDrive.setPower(y+x+-turn);
         // Use triggers to run the good ol shooter! (right trigger shoot and right bumper to unshoot/unjam idk whatever ya wanna call it
-        if (gamepad2.right_trigger>0.2) {
+        if (gamepad2.right_trigger>0.2&&16>result.getTx()) {
             if (1100 < Shooter.getVelocity()) {
                 Feeder.setPower(globalvar.FEED_POWER);
             } else {
@@ -163,6 +177,7 @@ private ElapsedTime timer = new ElapsedTime();
             Shooter.setPower(0.0);
             Feeder.setPower(0.0);
             timer.reset();
+
         }
         // Use gamepad buttons to move the arm up (Y) and down (A)
         if (gamepad1.y) {
@@ -183,12 +198,12 @@ private ElapsedTime timer = new ElapsedTime();
         // Send telemetry message to signify robot running;
 
         telemetry.addData("timer", "%.2f", timer.seconds());
-       if (gamepad1.right_bumper) {
-           telemetry.addData("flywheel_set_speed", "%.2f", globalvar.SHOOT_REVERSE_POWER);
-    } else {
-           telemetry.addData("flywheel_set_speed", "%.2f", gamepad1.right_trigger * globalvar.SHOOT_MAX_POWER);
-       };
-       }
+        if (gamepad1.right_bumper) {
+            telemetry.addData("flywheel_set_speed", "%.2f", globalvar.SHOOT_REVERSE_POWER);
+        } else {
+            telemetry.addData("flywheel_set_speed", "%.2f", gamepad1.right_trigger * globalvar.SHOOT_MAX_POWER);
+        };
+    }
 
 
     /*
