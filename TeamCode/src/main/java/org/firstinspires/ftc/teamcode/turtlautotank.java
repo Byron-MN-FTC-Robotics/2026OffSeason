@@ -65,14 +65,8 @@ public class turtlautotank extends OpMode {
     public CRServo rightClaw = null;
     // determine timers
     private final ElapsedTime timer = new ElapsedTime();
-    //define variables
-    /*
-     * Code to run ONCE when the driver hits INIT
-     *
-     *use this to get dir!
-     * double robotYaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+    private final ElapsedTime timetimer = new ElapsedTime();
 
-     */
     @Override
     public void init() {
 
@@ -121,22 +115,73 @@ public class turtlautotank extends OpMode {
      */
     @Override
     public void start() {
-        timer.reset();
-        Shooter.setPower(globalvar.SHOOT_MAX_POWER);
+        timetimer.reset();
+        Shooter.setPower(globalvar.SHOOT_MAX_POWER_AUTO);
         Feeder.setPower(-0.8);
         topClaw.setPower(0.4);
-        while (timer.seconds() < 15) {
+        leftDrive.setPower(1);
+        rightDrive.setPower(1);
+        while (timetimer.seconds() < 1)
+            leftDrive.setPower(0);
+        rightDrive.setPower(0);
+        while (timetimer.seconds() < 16) {
+            double left;
+            double right;
+            // Run wheels in tank mode (note: The joystick goes negative when pushed forward, so negate it)
+            left = 0;
+            right = 0;
+            if (false) {
+                leftDrive.setPower(left);
+                rightDrive.setPower(right);
+            } else {
+                leftDrive.setPower(0);
+                rightDrive.setPower(0);
+            }
 
+            // Use triggers to run the good ol shooter! (right trigger shoot and right bumper to unshoot/unjam idk whatever ya wanna call it
+            if (true) {
                 if (globalvar.MIN_SHOOT_VELOCITY < Shooter.getVelocity()) {
                     Feeder.setPower(globalvar.FEED_POWER);
                 } else {
                     Feeder.setPower(-globalvar.FEED_POWER);
                 }
                 if (globalvar.MAX_SHOOT_VELOCITY > Shooter.getVelocity()) {
-                    Shooter.setPower(globalvar.SHOOT_MAX_POWER*1.1);
+                    Shooter.setPower(globalvar.SHOOT_MAX_POWER_AUTO);
                 } else {
                     Shooter.setPower(0);
                 }
+            } else if (false) {
+                Feeder.setPower(-globalvar.FEED_POWER);
+                Shooter.setPower(globalvar.SHOOT_REVERSE_POWER);
+                timer.reset();
+            }
+            else
+            {
+                Shooter.setPower(0.0);
+                Feeder.setPower(0.0);
+                timer.reset();
+            }
+
+
+            // Use gamepad buttons to move the arm up (Y) and down (A)
+            if (false) {
+                topClaw.setPower(globalvar.ARM_UP_POWER);
+                leftClaw.setPower(globalvar.ARM_UP_POWER);
+                rightClaw.setPower(globalvar.ARM_UP_POWER);
+            } else if (false) {
+                topClaw.setPower(globalvar.ARM_DOWN_POWER);
+                leftClaw.setPower(globalvar.ARM_DOWN_POWER);
+                rightClaw.setPower(globalvar.ARM_DOWN_POWER);
+            }
+            else
+            {  topClaw.setPower(0.0);
+                leftClaw.setPower(0.0);
+                rightClaw.setPower(0.0);
+            }
+
+            // Send telemetry message to signify robot running;
+            telemetry.addData("shoot-speed", "%.2f", Shooter.getVelocity());
+
             }
 
         //start drive to the thingy
@@ -155,15 +200,15 @@ public class turtlautotank extends OpMode {
     @Override
     public void loop() {
         telemetry.clearAll();
-        if (timer.seconds() >  2) {
-            timer.reset();
-        } else if (timer.seconds() > 1) {
+        if (timetimer.seconds() >  2) {
+            timetimer.reset();
+        } else if (timetimer.seconds() > 1) {
             telemetry.addData(">", " YeSSIR");
             telemetry.addData(">", "(0");
             telemetry.addData(">", " |)");
             telemetry.addData(">", "/ )");
             telemetry.addData(">", " ya did it :3");
-        } else if (timer.seconds() > 0) {
+        } else if (timetimer.seconds() > 0) {
             telemetry.addData(">", " YeSSIR");
             telemetry.addData(">", " 0/");
             telemetry.addData(">", "(|");
